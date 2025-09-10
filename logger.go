@@ -1864,13 +1864,11 @@ func (e *Entry) Msg(msg string) {
 	}
 
 	if msg != "" {
-		messageField := "message"
-		if e.logger != nil && e.logger.MessageField != "" {
-			messageField = e.logger.MessageField
+		messageField := e.logger.MessageField
+		if messageField == "" {
+			messageField = "message"
 		}
-		e.buf = append(e.buf, ",\""...)
-		e.buf = append(e.buf, messageField...)
-		e.buf = append(e.buf, "\":\""...)
+		e.buf = append(e.buf, []byte(fmt.Sprintf(",\"%s\":\"", messageField))...)
 		e.string(msg)
 		e.buf = append(e.buf, "\"}\n"...)
 	} else {
@@ -1911,13 +1909,11 @@ func (e *Entry) Msgf(format string, v ...any) {
 
 	b := bbpool.Get().(*bb)
 	b.B = b.B[:0]
-	messageField := "message"
-	if e.logger != nil && e.logger.MessageField != "" {
-		messageField = e.logger.MessageField
+	messageField := e.logger.MessageField
+	if messageField == "" {
+		messageField = "message"
 	}
-	e.buf = append(e.buf, ",\""...)
-	e.buf = append(e.buf, messageField...)
-	e.buf = append(e.buf, "\":\""...)
+	e.buf = append(e.buf, []byte(fmt.Sprintf(",\"%s\":\"", messageField))...)
 	fmt.Fprintf(b, format, v...)
 	e.bytes(b.B)
 	e.buf = append(e.buf, '"')
@@ -1935,13 +1931,11 @@ func (e *Entry) Msgs(args ...any) {
 
 	b := bbpool.Get().(*bb)
 	b.B = b.B[:0]
-	messageField := "message"
-	if e.logger != nil && e.logger.MessageField != "" {
-		messageField = e.logger.MessageField
+	messageField := e.logger.MessageField
+	if messageField == "" {
+		messageField = "message"
 	}
-	e.buf = append(e.buf, ",\""...)
-	e.buf = append(e.buf, messageField...)
-	e.buf = append(e.buf, "\":\""...)
+	e.buf = append(e.buf, []byte(fmt.Sprintf(",\"%s\":\"", messageField))...)
 	fmt.Fprint(b, args...)
 	e.bytes(b.B)
 	e.buf = append(e.buf, '"')
